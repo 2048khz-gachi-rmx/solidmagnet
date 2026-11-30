@@ -37,6 +37,7 @@
   --radius-card: 12px;
   --radius-control: 4px;
   --toolbar-height: 56px;
+  --mobile-header-height: 56px;
 }
 
 * {
@@ -213,6 +214,54 @@ textarea {
 
 .button-sponsor {
   margin-left: 20px;
+}
+
+/* ---------- Mobile header ---------- */
+
+.mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--mobile-header-height);
+  padding: 0 8px;
+  background: var(--color-toolbar-background);
+  color: var(--color-toolbar-text);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+}
+
+.mobile-header .btn {
+  color: var(--color-toolbar-text);
+}
+
+.mobile-header .search-field {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.mobile-header .search-field .field-input {
+  background: var(--color-surface-raised);
+}
+
+.mobile-header .search-field .btn {
+  color: var(--color-text-muted);
+}
+
+.mobile-header .search-field .btn:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
+  font-size: 20px;
+  text-decoration: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -501,6 +550,7 @@ textarea {
 
 .field-items-per-page {
   width: auto;
+  flex: none;
   flex-direction: row;
   align-items: center;
   gap: 8px;
@@ -885,23 +935,74 @@ textarea {
   padding: 0 10px;
 }
 
+.sidebar-nav .sidebar-link[data-active] {
+  background: var(--color-selected);
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.sidebar-top {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 4px 8px;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--color-text);
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.sidebar-brand .name {
+  font-weight: 500;
+}
+
+.sidebar-brand .version {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.sidebar-actions {
+  display: flex;
+  align-items: center;
+}
+
+.sidebar-actions .btn:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.sidebar-actions .button-sponsor {
+  margin-left: 0;
+}
+
+.sidebar-divider {
+  margin: 6px 0 8px;
+}
+
 .drawer-content {
   flex: 1;
   min-width: 0;
   padding: 0 12px 16px 8px;
 }
 
-.drawer-toggle-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 0 0 8px;
-}
-
 @media (max-width: 959.98px) {
+  body.has-mobile-header .toolbar-header {
+    display: none;
+  }
+
+  .drawer-layout {
+    min-height: calc(100vh - var(--mobile-header-height));
+  }
+
   .sidebar {
     position: fixed;
-    top: var(--toolbar-height);
+    top: var(--mobile-header-height);
     left: 0;
     bottom: 0;
     z-index: 20;
@@ -920,13 +1021,28 @@ textarea {
   .sidebar-backdrop {
     display: block;
     position: fixed;
-    inset: var(--toolbar-height) 0 0 0;
+    inset: var(--mobile-header-height) 0 0 0;
     z-index: 15;
     background: rgba(0, 0, 0, 0.5);
   }
 
   .drawer-content {
     padding: 0 12px 12px;
+  }
+
+  .paginator {
+    padding: 8px;
+  }
+
+  .paginator-description {
+    margin: 0 8px;
+  }
+
+  .field-items-per-page .field-input {
+    width: auto;
+    min-width: 72px;
+    height: 32px;
+    padding: 0 8px;
   }
 }
 
