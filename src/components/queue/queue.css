@@ -84,6 +84,14 @@
 
 /* ---------- Jobs page ---------- */
 
+/* The nested drawer sits inside the dashboard card, whose padding already
+   provides the page gutter. */
+.queue-jobs-layout > .drawer-content {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
 .queue-jobs-sidebar .card {
   margin-bottom: 8px;
 }

@@ -150,6 +150,7 @@ export default function QueueJobsPage() {
         }
       >
         <DrawerLayout
+          class="queue-jobs-layout"
           sidebar={
             <Sidebar
               open={drawerOpen()}

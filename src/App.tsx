@@ -46,22 +46,24 @@ export default function App() {
           <NotifyProvider>
             <HealthProvider>
               <Title>bitmagnet</Title>
-              <Header />
-              <main class="app-content">
-                <Router>
-                  {(props) => (
-                    <Errored
-                      fallback={(error, reset) => (
-                        <RouteError error={error()} reset={reset} />
-                      )}
-                    >
-                      <Loading fallback={<PageFallback />}>
-                        {props.children}
-                      </Loading>
-                    </Errored>
-                  )}
-                </Router>
-              </main>
+              <Router>
+                {(props) => (
+                  <>
+                    <Header />
+                    <main class="app-content">
+                      <Errored
+                        fallback={(error, reset) => (
+                          <RouteError error={error()} reset={reset} />
+                        )}
+                      >
+                        <Loading fallback={<PageFallback />}>
+                          {props.children}
+                        </Loading>
+                      </Errored>
+                    </main>
+                  </>
+                )}
+              </Router>
             </HealthProvider>
           </NotifyProvider>
         </ThemeProvider>

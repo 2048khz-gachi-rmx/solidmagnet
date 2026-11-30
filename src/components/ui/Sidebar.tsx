@@ -5,6 +5,8 @@ type SidebarProps = {
   open: boolean;
   onClose: () => void;
   children?: JSX.Element;
+  /** Docked below the scrolling sidebar content on mobile. */
+  footer?: JSX.Element;
   class?: string;
 };
 
@@ -16,7 +18,10 @@ export function Sidebar(props: SidebarProps) {
   return (
     <>
       <aside class={["sidebar", { open: props.open }, props.class]}>
-        {props.children}
+        <div class="sidebar-body">{props.children}</div>
+        <Show when={props.footer}>
+          <div class="sidebar-footer">{props.footer}</div>
+        </Show>
       </aside>
       <Show when={props.open}>
         <div

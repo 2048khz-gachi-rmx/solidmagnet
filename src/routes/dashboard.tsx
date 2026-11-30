@@ -1,19 +1,26 @@
 import { createSignal, Show } from "solid-js";
-import type { RouteSectionProps } from "@solidjs/router";
+import { useLocation, type RouteSectionProps } from "@solidjs/router";
 import { paths } from "~/router";
 import { useBreakpoints } from "~/lib/platform/breakpoints";
 import { useI18n } from "~/lib/i18n/I18nProvider";
-import { Divider } from "~/components/ui/Card";
 import { Icon, MagnetIcon, QueueIcon } from "~/components/ui/Icon";
 import { Sidebar, DrawerLayout } from "~/components/ui/Sidebar";
 import { MobileHeader } from "~/components/layout/MobileHeader";
-import { SidebarLink, SidebarTop } from "~/components/layout/SidebarTop";
+import { SidebarActions, SidebarLink } from "~/components/layout/SidebarNav";
 
 export default function DashboardLayout(props: RouteSectionProps) {
   const { t } = useI18n();
   const { atLeast } = useBreakpoints();
+  const location = useLocation();
   const [mobileOpen, setMobileOpen] = createSignal(false);
   const open = () => atLeast("Medium") || mobileOpen();
+
+  const pageTitle = () => {
+    const path = location.pathname;
+    if (path.includes("/queues")) return t("routes.queues");
+    if (path.includes("/torrents")) return t("routes.torrent_stats");
+    return t("routes.dashboard");
+  };
 
   return (
     <>
@@ -21,29 +28,32 @@ export default function DashboardLayout(props: RouteSectionProps) {
         <MobileHeader
           sidebarOpen={mobileOpen()}
           onToggleSidebar={() => setMobileOpen((value) => !value)}
+          title={pageTitle()}
         />
       </Show>
       <DrawerLayout
         sidebar={
-          <Sidebar open={open()} onClose={() => setMobileOpen(false)}>
-            <Show when={!atLeast("Medium")}>
-              <SidebarTop />
-              <Divider class="sidebar-divider" />
-            </Show>
+          <Sidebar
+            open={open()}
+            onClose={() => setMobileOpen(false)}
+            footer={!atLeast("Medium") ? <SidebarActions /> : undefined}
+          >
             <nav class="sidebar-nav">
               <ul>
-                <li>
-                  <SidebarLink href={paths.torrents()} icon={<MagnetIcon />}>
-                    {t("routes.torrents")}
-                  </SidebarLink>
-                </li>
+                <Show when={!atLeast("Medium")}>
+                  <li>
+                    <SidebarLink href={paths.torrents()} icon={<MagnetIcon />}>
+                      {t("routes.torrents")}
+                    </SidebarLink>
+                  </li>
+                </Show>
                 <li>
                   <SidebarLink
                     href={paths.dashboard()}
                     end
                     icon={<Icon name="dashboard" />}
                   >
-                    {t("routes.home")}
+                    {t("routes.dashboard")}
                   </SidebarLink>
                 </li>
                 <li>

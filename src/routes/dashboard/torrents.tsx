@@ -10,7 +10,7 @@ export default function TorrentsDashboardPage() {
     <>
       <Title>{`${t("routes.torrent_stats")} - ${t("routes.dashboard")} - bitmagnet`}</Title>
       <Card class="dashboard-card">
-        <CardHeader>
+        <CardHeader class="dashboard-title-header">
           <div class="card-toolbar">
             <h2>
               <Icon name="monitoring" />

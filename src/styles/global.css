@@ -202,13 +202,13 @@ textarea {
   background: rgba(255, 255, 255, 0.2);
 }
 
-.main-nav .nav-link[data-active] {
+.main-nav .nav-link.active {
   background: var(--color-toolbar-active-background);
   color: var(--color-toolbar-active-text);
 }
 
-.main-nav .nav-link[data-active] .icon,
-.main-nav .nav-link[data-active] .svg-icon {
+.main-nav .nav-link.active .icon,
+.main-nav .nav-link.active .svg-icon {
   color: var(--color-toolbar-active-text);
 }
 
@@ -262,6 +262,15 @@ textarea {
   color: inherit;
   font-size: 20px;
   text-decoration: none;
+}
+
+.mobile-header-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---------- Buttons ---------- */
@@ -918,6 +927,10 @@ textarea {
   display: none;
 }
 
+.sidebar-nav {
+  margin: 6px 6px 0;
+}
+
 .sidebar-nav ul {
   display: flex;
   flex-direction: column;
@@ -941,37 +954,11 @@ textarea {
   font-weight: 500;
 }
 
-.sidebar-top {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px 4px 8px;
-}
-
-.sidebar-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding-left: 6px;
-  color: var(--color-text);
-  font-size: 18px;
-  text-decoration: none;
-}
-
-.sidebar-brand .name {
-  font-weight: 500;
-}
-
-.sidebar-brand .version {
-  font-size: 12px;
-  color: var(--color-text-muted);
-  cursor: default;
-}
-
 .sidebar-actions {
   display: flex;
   align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
 }
 
 .sidebar-actions .btn:hover:not(:disabled) {
@@ -1008,11 +995,35 @@ textarea {
     bottom: 0;
     z-index: 20;
     width: 280px;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: var(--color-surface);
     box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
     transform: translateX(-100%);
     transition: transform 180ms ease;
+  }
+
+  .sidebar-body {
+    flex: 1;
+    min-height: 0;
+    padding-top: 8px;
+    overflow-y: auto;
+  }
+
+  .sidebar-footer {
+    flex: none;
+    padding: 4px 0 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .tab-nav-title {
+    display: none;
+  }
+
+  .dashboard-title-header,
+  .dashboard-title-header + .divider {
+    display: none;
   }
 
   .sidebar.open {
@@ -1044,6 +1055,17 @@ textarea {
     min-width: 72px;
     height: 32px;
     padding: 0 8px;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .tab-nav .tab {
+    gap: 4px;
+    padding: 0 8px;
+  }
+
+  .tab-nav .tab > .icon {
+    font-size: 20px;
   }
 }
 

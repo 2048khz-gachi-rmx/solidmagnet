@@ -1,4 +1,6 @@
 import { For, Show } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { useLinkState } from "@solidjs/router";
 import { paths } from "~/router";
 import { useTheme } from "~/lib/theme/ThemeProvider";
 import { useI18n } from "~/lib/i18n/I18nProvider";
@@ -7,6 +9,29 @@ import { Icon, MagnetIcon, ExternalLinkIcon } from "~/components/ui/Icon";
 import { Menu, MenuItem } from "~/components/ui/Menu";
 import { HealthWidget } from "~/components/health/HealthWidget";
 import { Version } from "./Version";
+
+type HeaderNavLinkProps = {
+  href: string;
+  icon: JSX.Element;
+  label: string;
+};
+
+/** Router-managed anchors in this app carry no `data-active`, so the
+ * highlight is computed from the link state. */
+function HeaderNavLink(props: HeaderNavLinkProps) {
+  const link = useLinkState(() => props.href);
+
+  return (
+    <a
+      class={["btn", "btn-text", "nav-link", { active: link.active() }]}
+      href={props.href}
+      aria-current={link.active() ? "page" : undefined}
+    >
+      {props.icon}
+      <span>{props.label}</span>
+    </a>
+  );
+}
 
 export function Header() {
   const { t } = useI18n();
@@ -38,14 +63,16 @@ export function Header() {
         }
       >
         <nav class="main-nav">
-          <a class="btn btn-text nav-link" href={paths.torrents()}>
-            <MagnetIcon size={22} />
-            <span>{t("routes.torrents")}</span>
-          </a>
-          <a class="btn btn-text nav-link" href={paths.dashboard()}>
-            <Icon name="dashboard" />
-            <span>{t("routes.dashboard")}</span>
-          </a>
+          <HeaderNavLink
+            href={paths.torrents()}
+            icon={<MagnetIcon size={22} />}
+            label={t("routes.torrents")}
+          />
+          <HeaderNavLink
+            href={paths.dashboard()}
+            icon={<Icon name="dashboard" />}
+            label={t("routes.dashboard")}
+          />
         </nav>
       </Show>
       <span class="spacer" />
