@@ -665,6 +665,10 @@
 /* Compact labels below the Medium breakpoint (960px). */
 
 @media (max-width: 959.98px) {
+  .search-form {
+    padding: 8px 0 4px;
+  }
+
   .torrent-tabs .tab-label-text,
   .bulk-action-label {
     display: none;
@@ -687,6 +691,80 @@
 
   .search-field {
     width: 260px;
+  }
+}
+
+/* Phones: give the torrent name as much of the row as possible. */
+
+@media (max-width: 599.98px) {
+  .torrents-table th,
+  .torrents-table td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .torrents-table .column-select {
+    width: 32px;
+    min-width: 32px;
+    max-width: 32px;
+    padding-left: 6px;
+    padding-right: 0;
+  }
+
+  .torrents-table .column-size {
+    width: auto;
+    min-width: 64px;
+    padding-right: 6px;
+  }
+
+  .torrents-table .column-magnet {
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .torrents-table .column-summary {
+    padding-left: 4px;
+  }
+
+  .summary-cell {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon title"
+      ". chips";
+    gap: 2px 6px;
+  }
+
+  .summary-cell .content-type-icon {
+    grid-area: icon;
+    font-size: 18px;
+  }
+
+  .summary-cell .title {
+    grid-area: title;
+    display: -webkit-box;
+    overflow: hidden;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .summary-cell .torrent-chips {
+    grid-area: chips;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .summary-cell .torrent-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .summary-cell .torrent-chips .chip {
+    height: 22px;
+    padding: 0 6px;
+    font-size: 11px;
   }
 }
 

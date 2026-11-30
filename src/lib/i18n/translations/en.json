@@ -230,6 +230,7 @@
     "home": "Home",
     "jobs": "Jobs",
     "queues": "Queues",
+    "torrent_stats": "Torrent stats",
     "torrents": "Torrents",
     "visualize": "Visualize"
   },

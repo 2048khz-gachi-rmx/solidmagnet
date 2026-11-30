@@ -15,6 +15,8 @@ import { ExpansionPanel } from "~/components/ui/ExpansionPanel";
 import { Icon } from "~/components/ui/Icon";
 import { Paginator } from "~/components/ui/Paginator";
 import { DrawerLayout, Sidebar } from "~/components/ui/Sidebar";
+import { MobileHeader } from "~/components/layout/MobileHeader";
+import { SidebarNavLinks, SidebarTop } from "~/components/layout/SidebarTop";
 import { createGraphqlQuery, type QueryResult } from "~/lib/graphql/query";
 import {
   TorrentContentSearchDocument,
@@ -36,6 +38,48 @@ import {
   useTorrentsSearch,
   type TorrentsSearchState,
 } from "./search-controls";
+
+type TorrentsSearchFieldProps = {
+  value: string;
+  onInput: (value: string) => void;
+  onEnter: (value: string) => void;
+  onClear: () => void;
+};
+
+/** The search box is rendered either in the mobile header or in the page's
+ * search toolbar, but never both at once. */
+function TorrentsSearchField(props: TorrentsSearchFieldProps) {
+  const { t } = useI18n();
+
+  return (
+    <div class="search-field">
+      <TextInput
+        class="search-query"
+        value={props.value}
+        placeholder={t("torrents.search")}
+        ariaLabel={t("torrents.search")}
+        onInput={props.onInput}
+        onEnter={props.onEnter}
+      />
+      <Show when={props.value}>
+        <IconButton
+          class="search-clear"
+          label={t("torrents.clear_search")}
+          onClick={props.onClear}
+        >
+          <Icon name="close" />
+        </IconButton>
+      </Show>
+      <IconButton
+        class="search-submit"
+        label={t("torrents.search")}
+        onClick={() => props.onEnter(props.value)}
+      >
+        <Icon name="search" />
+      </IconButton>
+    </div>
+  );
+}
 
 export default function TorrentsSearchPage() {
   const { t } = useI18n();
@@ -219,282 +263,283 @@ function TorrentsSearchBody(props: TorrentsSearchBodyProps) {
   };
 
   return (
-    <DrawerLayout
-      class="torrents-layout"
-      sidebar={
-        <Sidebar
-          open={drawerOpen()}
-          onClose={() => setMobileOpen(false)}
-          class={!drawerOpen() ? "torrents-sidebar-closed" : undefined}
-        >
-          <ExpansionPanel
-            class="panel-content-type"
-            title={t("facets.content_type")}
-            icon="interests"
-            open={contentTypeOpen()}
-            onToggle={setContentTypeOpen}
+    <>
+      <Show when={!atLeast("Medium")}>
+        <MobileHeader sidebarOpen={drawerOpen()} onToggleSidebar={toggleDrawer}>
+          <TorrentsSearchField
+            value={draft()}
+            onInput={setDraft}
+            onEnter={(value) => props.search.setQueryString(value)}
+            onClear={clearQuery}
+          />
+        </MobileHeader>
+      </Show>
+      <DrawerLayout
+        class="torrents-layout"
+        sidebar={
+          <Sidebar
+            open={drawerOpen()}
+            onClose={() => setMobileOpen(false)}
+            class={!drawerOpen() ? "torrents-sidebar-closed" : undefined}
           >
-            <nav class="content-type-nav">
-              <ul>
-                <li
-                  class={{
-                    active: props.search.query.contentType === null,
-                  }}
-                  onClick={() => props.search.selectContentType(null)}
-                >
-                  <Icon name="emergency" />
-                  <span>{t("content_types.plural.all")}</span>
-                  <small>
-                    {formatIntEstimate(
-                      overallTotalCount().count,
-                      lang(),
-                      overallTotalCount().isEstimate,
-                    )}
-                  </small>
-                </li>
-                <For each={contentTypeList}>
-                  {(contentType) => (
-                    <Show
-                      when={
-                        contentType.key === "null" ||
-                        availableContentTypes().includes(contentType.key) ||
-                        props.search.query.contentType === contentType.key
-                      }
-                    >
-                      <li
-                        class={{
-                          active:
-                            props.search.query.contentType === contentType.key,
-                        }}
-                        onClick={() =>
-                          props.search.selectContentType(contentType.key)
+            <Show when={!atLeast("Medium")}>
+              <SidebarTop />
+              <SidebarNavLinks />
+              <Divider class="sidebar-divider" />
+            </Show>
+            <ExpansionPanel
+              class="panel-content-type"
+              title={t("facets.content_type")}
+              icon="interests"
+              open={contentTypeOpen()}
+              onToggle={setContentTypeOpen}
+            >
+              <nav class="content-type-nav">
+                <ul>
+                  <li
+                    class={{
+                      active: props.search.query.contentType === null,
+                    }}
+                    onClick={() => props.search.selectContentType(null)}
+                  >
+                    <Icon name="emergency" />
+                    <span>{t("content_types.plural.all")}</span>
+                    <small>
+                      {formatIntEstimate(
+                        overallTotalCount().count,
+                        lang(),
+                        overallTotalCount().isEstimate,
+                      )}
+                    </small>
+                  </li>
+                  <For each={contentTypeList}>
+                    {(contentType) => (
+                      <Show
+                        when={
+                          contentType.key === "null" ||
+                          availableContentTypes().includes(contentType.key) ||
+                          props.search.query.contentType === contentType.key
                         }
                       >
-                        <Icon name={contentType.icon} />
-                        <span>
-                          {t(`content_types.plural.${contentType.key}`)}
-                        </span>
-                        <small>
-                          {formatIntEstimate(
-                            contentTypeCounts()[contentType.key]?.count ?? 0,
-                            lang(),
-                            contentTypeCounts()[contentType.key]?.isEstimate ??
-                              false,
-                          )}
-                        </small>
-                      </li>
-                    </Show>
-                  )}
-                </For>
-              </ul>
-            </nav>
-          </ExpansionPanel>
-
-          <For each={facetInfos()}>
-            {(info) => (
-              <Show when={info.relevant}>
-                <ExpansionPanel
-                  title={t(`facets.${info.facet.key}`)}
-                  icon={info.facet.icon}
-                  open={info.active}
-                  onToggle={(open) => {
-                    if (open) props.search.activateFacet(info.facet);
-                    else props.search.deactivateFacet(info.facet);
-                  }}
-                >
-                  <Show
-                    when={info.filter?.length}
-                    fallback={
-                      <section class="facet-values unfiltered">
-                        <Show
-                          when={info.aggregations.length}
-                          fallback={<span>{t("general.none")}</span>}
+                        <li
+                          class={{
+                            active:
+                              props.search.query.contentType ===
+                              contentType.key,
+                          }}
+                          onClick={() =>
+                            props.search.selectContentType(contentType.key)
+                          }
                         >
-                          <For each={info.aggregations}>
-                            {(aggregation) => (
-                              <Checkbox
-                                checked
-                                label={
-                                  <>
-                                    {aggregation.label}
-                                    <small>
-                                      {formatIntEstimate(
-                                        aggregation.count,
-                                        lang(),
-                                        aggregation.isEstimate,
-                                      )}
-                                    </small>
-                                  </>
-                                }
-                                onChange={() =>
+                          <Icon name={contentType.icon} />
+                          <span>
+                            {t(`content_types.plural.${contentType.key}`)}
+                          </span>
+                          <small>
+                            {formatIntEstimate(
+                              contentTypeCounts()[contentType.key]?.count ?? 0,
+                              lang(),
+                              contentTypeCounts()[contentType.key]
+                                ?.isEstimate ?? false,
+                            )}
+                          </small>
+                        </li>
+                      </Show>
+                    )}
+                  </For>
+                </ul>
+              </nav>
+            </ExpansionPanel>
+
+            <For each={facetInfos()}>
+              {(info) => (
+                <Show when={info.relevant}>
+                  <ExpansionPanel
+                    title={t(`facets.${info.facet.key}`)}
+                    icon={info.facet.icon}
+                    open={info.active}
+                    onToggle={(open) => {
+                      if (open) props.search.activateFacet(info.facet);
+                      else props.search.deactivateFacet(info.facet);
+                    }}
+                  >
+                    <Show
+                      when={info.filter?.length}
+                      fallback={
+                        <section class="facet-values unfiltered">
+                          <Show
+                            when={info.aggregations.length}
+                            fallback={<span>{t("general.none")}</span>}
+                          >
+                            <For each={info.aggregations}>
+                              {(aggregation) => (
+                                <Checkbox
+                                  checked
+                                  label={
+                                    <>
+                                      {aggregation.label}
+                                      <small>
+                                        {formatIntEstimate(
+                                          aggregation.count,
+                                          lang(),
+                                          aggregation.isEstimate,
+                                        )}
+                                      </small>
+                                    </>
+                                  }
+                                  onChange={() =>
+                                    props.search.activateFilter(
+                                      info.facet,
+                                      aggregation.value,
+                                    )
+                                  }
+                                />
+                              )}
+                            </For>
+                          </Show>
+                        </section>
+                      }
+                    >
+                      <section class="facet-values filtered">
+                        <For each={info.aggregations}>
+                          {(aggregation) => (
+                            <Checkbox
+                              checked={
+                                info.filter?.includes(aggregation.value) ??
+                                false
+                              }
+                              label={
+                                <>
+                                  {aggregation.label}
+                                  <small>
+                                    {formatIntEstimate(
+                                      aggregation.count,
+                                      lang(),
+                                      aggregation.isEstimate,
+                                    )}
+                                  </small>
+                                </>
+                              }
+                              onChange={(checked) => {
+                                if (checked)
                                   props.search.activateFilter(
                                     info.facet,
                                     aggregation.value,
-                                  )
-                                }
-                              />
-                            )}
-                          </For>
-                        </Show>
+                                  );
+                                else
+                                  props.search.deactivateFilter(
+                                    info.facet,
+                                    aggregation.value,
+                                  );
+                              }}
+                            />
+                          )}
+                        </For>
                       </section>
-                    }
-                  >
-                    <section class="facet-values filtered">
-                      <For each={info.aggregations}>
-                        {(aggregation) => (
-                          <Checkbox
-                            checked={
-                              info.filter?.includes(aggregation.value) ?? false
-                            }
-                            label={
-                              <>
-                                {aggregation.label}
-                                <small>
-                                  {formatIntEstimate(
-                                    aggregation.count,
-                                    lang(),
-                                    aggregation.isEstimate,
-                                  )}
-                                </small>
-                              </>
-                            }
-                            onChange={(checked) => {
-                              if (checked)
-                                props.search.activateFilter(
-                                  info.facet,
-                                  aggregation.value,
-                                );
-                              else
-                                props.search.deactivateFilter(
-                                  info.facet,
-                                  aggregation.value,
-                                );
-                            }}
-                          />
-                        )}
-                      </For>
-                    </section>
-                  </Show>
-                </ExpansionPanel>
-              </Show>
-            )}
-          </For>
-        </Sidebar>
-      }
-    >
-      <div class="search-form">
-        <IconButton
-          class="button-toggle-drawer"
-          label={t("torrents.toggle_drawer")}
-          onClick={toggleDrawer}
-        >
-          <Icon
-            name={drawerOpen() ? "arrow_circle_left" : "arrow_circle_right"}
-          />
-        </IconButton>
-
-        <div class="search-field">
-          <TextInput
-            class="search-query"
-            value={draft()}
-            placeholder={t("torrents.search")}
-            ariaLabel={t("torrents.search")}
-            onInput={setDraft}
-            onEnter={(value) => props.search.setQueryString(value)}
-          />
-          <Show when={draft()}>
+                    </Show>
+                  </ExpansionPanel>
+                </Show>
+              )}
+            </For>
+          </Sidebar>
+        }
+      >
+        <div class="search-form">
+          <Show when={atLeast("Medium")}>
             <IconButton
-              class="search-clear"
-              label={t("torrents.clear_search")}
-              onClick={clearQuery}
+              class="button-toggle-drawer"
+              label={t("torrents.toggle_drawer")}
+              onClick={toggleDrawer}
             >
-              <Icon name="close" />
+              <Icon
+                name={drawerOpen() ? "arrow_circle_left" : "arrow_circle_right"}
+              />
             </IconButton>
-          </Show>
-          <IconButton
-            class="search-submit"
-            label={t("torrents.search")}
-            onClick={() => props.search.setQueryString(draft())}
-          >
-            <Icon name="search" />
-          </IconButton>
-        </div>
 
-        <div class="order-by-field">
-          <Select
-            class="order-by-select"
-            label={t("torrents.order_by")}
-            value={props.search.query.orderBy.field}
-            options={orderOptions().map((option) => ({
-              value: option.field,
-              label: t(`torrents.ordering.${option.field}`),
-            }))}
-            onChange={(field) => props.search.selectOrderBy(field)}
-          />
-          <IconButton
-            label={t("torrents.order_direction_toggle")}
-            onClick={() => props.search.toggleOrderByDirection()}
-          >
-            <Icon
-              name={
-                props.search.query.orderBy.descending
-                  ? "arrow_downward"
-                  : "arrow_upward"
-              }
+            <TorrentsSearchField
+              value={draft()}
+              onInput={setDraft}
+              onEnter={(value) => props.search.setQueryString(value)}
+              onClear={clearQuery}
             />
-          </IconButton>
+          </Show>
+
+          <div class="order-by-field">
+            <Select
+              class="order-by-select"
+              label={t("torrents.order_by")}
+              value={props.search.query.orderBy.field}
+              options={orderOptions().map((option) => ({
+                value: option.field,
+                label: t(`torrents.ordering.${option.field}`),
+              }))}
+              onChange={(field) => props.search.selectOrderBy(field)}
+            />
+            <IconButton
+              label={t("torrents.order_direction_toggle")}
+              onClick={() => props.search.toggleOrderByDirection()}
+            >
+              <Icon
+                name={
+                  props.search.query.orderBy.descending
+                    ? "arrow_downward"
+                    : "arrow_upward"
+                }
+              />
+            </IconButton>
+          </div>
+
+          <Button
+            variant="mini-fab"
+            title={t("torrents.refresh")}
+            onClick={() => props.refresh()}
+          >
+            <Icon name="sync" />
+          </Button>
         </div>
 
-        <Button
-          variant="mini-fab"
-          title={t("torrents.refresh")}
-          onClick={() => props.refresh()}
-        >
-          <Icon name="sync" />
-        </Button>
-      </div>
-
-      <Divider />
-      <Paginator
-        page={props.search.query.page}
-        pageSize={props.search.query.limit}
-        pageLength={items().length}
-        totalLength={result().totalCount}
-        totalIsEstimate={result().totalCountIsEstimate}
-        hasNextPage={result().hasNextPage}
-        onPageChange={(event) => props.search.handlePageEvent(event)}
-      />
-      <TorrentsTable
-        items={items()}
-        filesState={filesState}
-        loading={loading()}
-        selected={selection()}
-        selectedTorrent={props.search.selection.selectedTorrent}
-        onSelectionChange={setSelection}
-        onToggleTorrent={(infoHash) =>
-          props.search.toggleSelectedTorrent(infoHash)
-        }
-        onTabSelected={(infoHash, tab) =>
-          props.search.selectTorrent(infoHash, tab ?? null)
-        }
-        onUpdated={() => props.refresh()}
-      />
-      <Paginator
-        page={props.search.query.page}
-        pageSize={props.search.query.limit}
-        pageLength={items().length}
-        totalLength={result().totalCount}
-        totalIsEstimate={result().totalCountIsEstimate}
-        hasNextPage={result().hasNextPage}
-        onPageChange={(event) => props.search.handlePageEvent(event)}
-      />
-      <Show when={selection().length > 0}>
-        <div class="bulk-actions-spacer" aria-hidden="true" />
-      </Show>
-      <TorrentsBulkActions
-        selectedItems={selectedItems()}
-        onUpdated={() => props.refresh()}
-      />
-    </DrawerLayout>
+        <Divider />
+        <Paginator
+          page={props.search.query.page}
+          pageSize={props.search.query.limit}
+          pageLength={items().length}
+          totalLength={result().totalCount}
+          totalIsEstimate={result().totalCountIsEstimate}
+          hasNextPage={result().hasNextPage}
+          onPageChange={(event) => props.search.handlePageEvent(event)}
+        />
+        <TorrentsTable
+          items={items()}
+          filesState={filesState}
+          loading={loading()}
+          selected={selection()}
+          selectedTorrent={props.search.selection.selectedTorrent}
+          onSelectionChange={setSelection}
+          onToggleTorrent={(infoHash) =>
+            props.search.toggleSelectedTorrent(infoHash)
+          }
+          onTabSelected={(infoHash, tab) =>
+            props.search.selectTorrent(infoHash, tab ?? null)
+          }
+          onUpdated={() => props.refresh()}
+        />
+        <Paginator
+          page={props.search.query.page}
+          pageSize={props.search.query.limit}
+          pageLength={items().length}
+          totalLength={result().totalCount}
+          totalIsEstimate={result().totalCountIsEstimate}
+          hasNextPage={result().hasNextPage}
+          onPageChange={(event) => props.search.handlePageEvent(event)}
+        />
+        <Show when={selection().length > 0}>
+          <div class="bulk-actions-spacer" aria-hidden="true" />
+        </Show>
+        <TorrentsBulkActions
+          selectedItems={selectedItems()}
+          onUpdated={() => props.refresh()}
+        />
+      </DrawerLayout>
+    </>
   );
 }
