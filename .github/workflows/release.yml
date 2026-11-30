@@ -1,16 +1,23 @@
-name: Release
+name: Build
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [master]
+    tags: ["v*"]
   workflow_dispatch:
+
+# Build numbers come from github.run_number, which increments on every run of
+# this workflow. Tagging the release (rather than pushing a git tag) does not
+# trigger another workflow run, so there is no recursion.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -39,14 +46,23 @@ jobs:
           cd dist/client
           zip -r "$GITHUB_WORKSPACE/solidmagnet-webui.zip" .
 
-      - name: Upload build artifact (manual runs)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: solidmagnet-webui
+          name: solidmagnet-webui-b${{ github.run_number }}
           path: solidmagnet-webui.zip
 
-      - name: Publish release
+      - name: Publish build release
+        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: b${{ github.run_number }}
+          name: Build b${{ github.run_number }}
+          prerelease: true
+          files: solidmagnet-webui.zip
+          generate_release_notes: true
+
+      - name: Publish tagged release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
