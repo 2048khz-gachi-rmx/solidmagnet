@@ -16,7 +16,10 @@ import { Icon } from "~/components/ui/Icon";
 import { Paginator } from "~/components/ui/Paginator";
 import { DrawerLayout, Sidebar } from "~/components/ui/Sidebar";
 import { MobileHeader } from "~/components/layout/MobileHeader";
-import { SidebarNavLinks, SidebarTop } from "~/components/layout/SidebarTop";
+import {
+  SidebarActions,
+  SidebarNavLinks,
+} from "~/components/layout/SidebarNav";
 import { createGraphqlQuery, type QueryResult } from "~/lib/graphql/query";
 import {
   TorrentContentSearchDocument,
@@ -281,9 +284,9 @@ function TorrentsSearchBody(props: TorrentsSearchBodyProps) {
             open={drawerOpen()}
             onClose={() => setMobileOpen(false)}
             class={!drawerOpen() ? "torrents-sidebar-closed" : undefined}
+            footer={!atLeast("Medium") ? <SidebarActions /> : undefined}
           >
             <Show when={!atLeast("Medium")}>
-              <SidebarTop />
               <SidebarNavLinks />
               <Divider class="sidebar-divider" />
             </Show>

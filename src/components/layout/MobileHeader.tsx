@@ -8,19 +8,22 @@ import { paths } from "~/router";
 type MobileHeaderProps = {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+  /** Page title, shown while the sidebar is collapsed. */
+  title?: string;
   /**
-   * Replaces the default brand link, e.g. with the search field on the
-   * torrents page.
+   * The page's primary control (the search field on the torrents page), shown
+   * while the sidebar is collapsed.
    */
   children?: JSX.Element;
 };
 
 let mountedHeaders = 0;
 
-/** The compact page header shown below the Medium breakpoint. The desktop
+/**
+ * The compact page header shown below the Medium breakpoint. The desktop
  * toolbar is hidden at that size; navigation and settings live in the
- * sidebar, so all that remains here is the drawer toggle and a slot for the
- * page's primary control (the search field on the torrents page).
+ * sidebar, so all that remains here is the drawer toggle and either the
+ * page's title/search field (collapsed) or the brand (expanded sidebar).
  */
 export function MobileHeader(props: MobileHeaderProps) {
   const { t } = useI18n();
@@ -47,15 +50,20 @@ export function MobileHeader(props: MobileHeaderProps) {
         <Icon name={props.sidebarOpen ? "close" : "menu"} />
       </IconButton>
       <Show
-        when={props.children}
+        when={props.sidebarOpen}
         fallback={
-          <a class="mobile-brand" href={paths.torrents()}>
-            <MagnetIcon size={24} />
-            <span>bitmagnet</span>
-          </a>
+          <Show
+            when={props.children}
+            fallback={<span class="mobile-header-title">{props.title}</span>}
+          >
+            {props.children}
+          </Show>
         }
       >
-        {props.children}
+        <a class="mobile-brand" href={paths.torrents()}>
+          <MagnetIcon size={24} />
+          <span>bitmagnet</span>
+        </a>
       </Show>
     </header>
   );
